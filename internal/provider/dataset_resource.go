@@ -32,7 +32,7 @@ func (r *DatasetResource) Metadata(ctx context.Context, req resource.MetadataReq
 
 func (r *DatasetResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a Superset physical dataset.",
+		MarkdownDescription: "Manages a physical or virtual Superset dataset.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.Int64Attribute{
 				Computed:            true,
@@ -67,7 +67,7 @@ func (r *DatasetResource) Schema(ctx context.Context, req resource.SchemaRequest
 			},
 			"table_name": schema.StringAttribute{
 				Required:            true,
-				MarkdownDescription: "Dataset table name.",
+				MarkdownDescription: "Name of the physical table or the name to give the virtual dataset in Superset.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
@@ -81,7 +81,7 @@ func (r *DatasetResource) Schema(ctx context.Context, req resource.SchemaRequest
 			},
 			"sql": schema.StringAttribute{
 				Optional:            true,
-				MarkdownDescription: "Optional SQL query used to create a virtual dataset. Changing the query updates the dataset in place; adding or removing `sql` converts between virtual and physical datasets and forces replacement.",
+				MarkdownDescription: "SQL query defining a virtual dataset. Editing the query preserves the dataset ID. Adding or removing `sql` replaces the dataset.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplaceIf(
 						datasetSQLRequiresReplace,

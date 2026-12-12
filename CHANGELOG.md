@@ -1,4 +1,11 @@
-## Unreleased
+## 0.0.10 (2026-12-12)
+
+FEATURES:
+
+- Manage virtual datasets with the new `sql` argument on `superset_dataset`. Editing the query preserves the dataset ID. Adding or removing `sql` replaces the dataset.
+- Read a virtual dataset's query through the `superset_dataset` data source. Importing a virtual dataset also records its query in Terraform state.
+
+## 0.0.9 (2026-10-11)
 
 FEATURES:
 

@@ -2,16 +2,16 @@
 page_title: "superset_dataset Resource - superset"
 subcategory: ""
 description: |-
-  Manages a Superset dataset.
+  Manages a physical or virtual Superset dataset.
 ---
 
 # superset_dataset (Resource)
 
-Manages a Superset dataset backed by a Superset database connection. Configure `sql` to create a virtual dataset.
+Manages a physical or virtual Superset dataset. For a physical dataset, set `table_name` to an existing table and omit `sql`. For a virtual dataset, choose a `table_name` to display in Superset and set `sql` to the query.
 
 When `columns` or `metrics` are configured, they are authoritative and replace the corresponding collection in Superset. Omit either attribute to leave that collection unmanaged by Terraform.
 
-Omitting an optional scalar attribute, or omitting an optional field inside a managed `columns` or `metrics` item, makes Terraform clear that value on the next apply and reconcile state from Superset.
+Terraform clears previously configured values such as `description` when you remove them. Removing an optional field inside a managed `columns` or `metrics` item also clears that field on the next apply.
 
 ## Example Usage
 
@@ -22,11 +22,11 @@ resource "superset_database" "warehouse" {
 }
 
 resource "superset_dataset" "events" {
-  database_id          = superset_database.warehouse.id
-  schema               = "analytics"
-  table_name           = "events"
-  description          = "Warehouse events dataset"
-  main_dttm_col        = "created_at"
+  database_id           = superset_database.warehouse.id
+  schema                = "analytics"
+  table_name            = "events"
+  description           = "Warehouse events dataset"
+  main_dttm_col         = "created_at"
   filter_select_enabled = true
 
   columns = [
@@ -57,6 +57,13 @@ resource "superset_dataset" "events" {
     }
   ]
 }
+
+resource "superset_dataset" "event_counts" {
+  database_id = superset_database.warehouse.id
+  schema      = "analytics"
+  table_name  = "event_counts"
+  sql         = "SELECT event_name, COUNT(*) AS event_count FROM analytics.events GROUP BY event_name"
+}
 ```
 
 ## Schema
@@ -64,7 +71,7 @@ resource "superset_dataset" "events" {
 ### Required
 
 - `database_id` (Number) Superset database identifier that owns the dataset.
-- `table_name` (String) Dataset table name.
+- `table_name` (String) Name of the physical table or the name to give the virtual dataset in Superset.
 
 ### Optional
 
@@ -77,7 +84,7 @@ resource "superset_dataset" "events" {
 - `metrics` (Attributes List) Authoritative list of dataset metrics when configured.
 - `normalize_columns` (Boolean) Whether Superset should normalize columns on create or update.
 - `schema` (String) Dataset schema name.
-- `sql` (String) Optional SQL query used to create a virtual dataset. Changing the query updates the dataset in place; adding or removing `sql` converts between virtual and physical datasets and forces replacement.
+- `sql` (String) SQL query defining a virtual dataset. Editing the query preserves the dataset ID. Adding or removing `sql` replaces the dataset.
 
 ### Read-Only
 
@@ -87,7 +94,7 @@ resource "superset_dataset" "events" {
 
 ## Import
 
-Import a dataset by its numeric Superset id.
+Import a dataset by its numeric Superset ID. For a virtual dataset, set `sql` in the resource configuration to the existing query. Import reads that query into state. Omitting `sql` then makes Terraform plan a replacement with a physical dataset.
 
 ```terraform
 import {

@@ -60,7 +60,7 @@ func (d *DatasetDataSource) Schema(ctx context.Context, req datasource.SchemaReq
 			},
 			"sql": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "SQL query used by a virtual dataset, when present.",
+				MarkdownDescription: "SQL query defining a virtual dataset. Returns `null` for a physical dataset.",
 			},
 			"description": schema.StringAttribute{
 				Computed:            true,

@@ -39,3 +39,10 @@ resource "superset_dataset" "events" {
     }
   ]
 }
+
+resource "superset_dataset" "event_counts" {
+  database_id = superset_database.warehouse.id
+  schema      = "analytics"
+  table_name  = "event_counts"
+  sql         = "SELECT event_name, COUNT(*) AS event_count FROM analytics.events GROUP BY event_name"
+}

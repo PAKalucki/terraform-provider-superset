@@ -14,10 +14,18 @@ When `schema` is omitted, the lookup matches a unique dataset by `database_id` a
 ## Example Usage
 
 ```terraform
-data "superset_dataset" "events" {
-  database_id = superset_database.warehouse.id
+data "superset_database" "warehouse" {
+  database_name = "analytics"
+}
+
+data "superset_dataset" "event_counts" {
+  database_id = data.superset_database.warehouse.id
   schema      = "analytics"
-  table_name  = "events"
+  table_name  = "event_counts"
+}
+
+output "event_counts_sql" {
+  value = data.superset_dataset.event_counts.sql
 }
 ```
 
@@ -41,5 +49,5 @@ data "superset_dataset" "events" {
 - `main_dttm_col` (String) Main datetime column used by Superset.
 - `metrics` (Attributes List) Dataset metrics returned by Superset.
 - `normalize_columns` (Boolean) Whether Superset normalizes columns for the dataset.
-- `sql` (String) SQL query used by a virtual dataset, when present.
+- `sql` (String) SQL query defining a virtual dataset. Returns `null` for a physical dataset.
 - `uuid` (String) Superset dataset UUID.
